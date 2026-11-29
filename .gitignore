@@ -1,3 +1,7 @@
+build/
+bin/
+*.o
+*.s
 # Prerequisites
 *.d
 
