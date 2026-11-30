@@ -35,7 +35,7 @@ typedef struct {
     PARAMINFO params[MAXPARAMS]; // formal parameters, kept in declaration order
 } SIGNATURE;
 
-/* * PONTO 9: metadata for one activation record. */
+/* metadata for one activation record. */
 typedef struct {
     /*
      * A SCOPE describes one routine's activation record (its runtime stack

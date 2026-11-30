@@ -13,7 +13,7 @@ int symtab_nextentry = 0;
 int scope_count = 0;
 int current_scope_id = -1;
 
-int symtab_lookup(const char *varname) // search all of symtab for a given 
+int symtab_lookup(const char *varname) // search all of symtab for a given symtab
 {
     for (int i = symtab_nextentry - 1; i >= 0; i--) {
         if (strcmp(symtab[i].name, varname) == 0)
@@ -36,7 +36,7 @@ int symtab_lookup_current(const char *varname) // lookup current lexical level/ 
     return -1;
 }
 
-int symtab_append(const char *varname) //
+int symtab_append(const char *varname) // add symbol with a given name, initiaized with most dummy values 
 {
     if (symtab_nextentry >= STSIZE)
         return -1;
@@ -57,8 +57,7 @@ int symtab_append(const char *varname) //
     return index;
 }
 
-/* per-scope parameter, local, and return-slot allocation. */
-int symtab_scope_create(int parent_scope_id, int routine_descriptor)
+int symtab_scope_create(int parent_scope_id, int routine_descriptor) // per-scope parameter, local, and return-slot allocation
 {
     int scope_id;
 
@@ -78,12 +77,11 @@ int symtab_scope_create(int parent_scope_id, int routine_descriptor)
     return scope_id;
 }
 
-int symtab_allocate_local(int symbol_index)
+int symtab_allocate_local(int symbol_index) // allocate a symbol in a given scope
 {
     SCOPE *scope;
 
-    if (symbol_index < 0 || symbol_index >= symtab_nextentry ||
-        current_scope_id < 0 || current_scope_id >= scope_count)
+    if (symbol_index < 0 || symbol_index >= symtab_nextentry || current_scope_id < 0 || current_scope_id >= scope_count)
         return -1;
 
     scope = &scopes[current_scope_id];
@@ -95,12 +93,11 @@ int symtab_allocate_local(int symbol_index)
     return 0;
 }
 
-int symtab_allocate_parameter(int symbol_index)
+int symtab_allocate_parameter(int symbol_index) //save parameters for functions and procedures declaration
 {
     SCOPE *scope;
 
-    if (symbol_index < 0 || symbol_index >= symtab_nextentry ||
-        current_scope_id < 0 || current_scope_id >= scope_count)
+    if (symbol_index < 0 || symbol_index >= symtab_nextentry || current_scope_id < 0 || current_scope_id >= scope_count)
         return -1;
 
     scope = &scopes[current_scope_id];
@@ -114,7 +111,7 @@ int symtab_allocate_parameter(int symbol_index)
     return symtab[symbol_index].offset;
 }
 
-int symtab_reserve_return_slot(int scope_id)
+int symtab_reserve_return_slot(int scope_id) // allow for return, for function
 {
     SCOPE *scope;
 
@@ -128,7 +125,7 @@ int symtab_reserve_return_slot(int scope_id)
     return scope->return_offset;
 }
 
-int symtab_finalize_scope(int scope_id)
+int symtab_finalize_scope(int scope_id) // end scope
 {
     if (scope_id < 0 || scope_id >= scope_count)
         return -1;
@@ -140,7 +137,7 @@ int symtab_finalize_scope(int scope_id)
 
 
 
-int symtab_release(void)
+int symtab_release(void) // remove from symtab
 {
     if (current_scope_id < 0 || current_scope_id >= scope_count)
         return -1;
@@ -153,7 +150,7 @@ int symtab_release(void)
 }
 
 
-void symtab_update_symbols_type(int i1, int i2, int type, int objtype){ //USE THIS ONE
+void symtab_update_symbols_type(int i1, int i2, int type, int objtype){ //batch update for types in symtab
     for( int i = i1; i < i2; i++){
         symtab[i].type = type;
         symtab[i].objtype = objtype;
