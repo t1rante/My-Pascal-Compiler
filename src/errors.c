@@ -69,7 +69,7 @@ static const ErrorDefinition error_definitions[COMPILER_ERROR_COUNT] = {
         "Compilation failed. No code was published.\n", ERROR_CATEGORY_NONE
     },
     [ERROR_UNTERMINATED_COMMENT] = {
-        "Error -5: comment not closed (read EOF)", ERROR_CATEGORY_NONE
+        "Error -5: comment not closed (read EOF)", ERROR_CATEGORY_SYNTAX
     },
     [ERROR_INVALID_LEXICAL_SCOPE] = {
         "internal error: invalid lexical scope for memory access\n",

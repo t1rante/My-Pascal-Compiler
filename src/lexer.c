@@ -43,7 +43,7 @@ void skipscomment(FILE *tape)
 
 			if(head == EOF){
 				report_error(ERROR_UNTERMINATED_COMMENT);
-				exit(-5); //error?! -4 ->
+				return;
 			}
 
 			/*
@@ -57,7 +57,7 @@ void skipscomment(FILE *tape)
 				head = getc(tape);
 				if(head == EOF){
 					report_error(ERROR_UNTERMINATED_COMMENT);
-					exit(-5);
+					return;
 				}
 				if(head == '\n')
 					linenumber++;
