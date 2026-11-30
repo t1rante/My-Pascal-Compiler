@@ -93,6 +93,35 @@ A sequência interna começa em `2`, soma incrementos e chamadas aninhadas e ter
 | Identificador não declarado | `./bin/mypas tests/test-pas-invalido.pas invalid.s` | Falha na análise semântica e nenhum arquivo publicado |
 | Teste anterior de frames | `./bin/mypas tests/test-pas-frames.pas frames.s && gcc frames.s -o frames && ./frames; echo $?` | Compila e executa; status `12` |
 
+### Casos numerados
+
+Os arquivos abaixo representam os resultados esperados da validação atual do compilador:
+
+| Caso | Arquivo | Resultado esperado |
+|---|---|---|
+| 01 | `tests/01_correto_aritmetica.pas` | Compila com sucesso: precedência, parênteses, divisão inteira (`div`) e resto (`mod`) |
+| 02 | `tests/02_correto_controle.pas` | Compila com sucesso: estruturas `while`, `repeat`, `if`/`else` e booleanos |
+| 03 | `tests/03_correto_reais.pas` | Compila com sucesso: tipos `real`, `double` e operações com ponto flutuante |
+| 04 | `tests/04_correto_subprogramas.pas` | Compila com sucesso: função, procedimento e parâmetro `var` |
+| 05 | `tests/05_correto_escopos.pas` | Compila com sucesso: procedimentos aninhados, escopo local e escopo global |
+| 06 | `tests/06_erro_comentario.pas` | Falha com erro de sintaxe por comentário `{ ... }` não fechado |
+| 07 | `tests/07_erro_sintaxe_recuperacao.pas` | Falha com erros sintáticos e semânticos recuperados pelo analisador |
+| 08 | `tests/08_erro_tipos.pas` | Falha na análise semântica por atribuições e operações incompatíveis |
+| 09 | `tests/09_erro_simbolos_nao_declarados.pas` | Falha na análise semântica por identificadores não declarados |
+| 10 | `tests/10_erro_escopo_redeclaracao.pas` | Falha na análise semântica por redeclaração local e uso fora do escopo |
+
+Para executar os dez casos numerados:
+
+```bash
+make
+for f in tests/0{1..5}_*.pas tests/0{6..9}_*.pas tests/10_*.pas; do
+    out="/tmp/$(basename "${f%.pas}").s"
+    ./bin/mypas "$f" "$out"
+done
+```
+
+Os casos `01`–`05` devem terminar com status `0` e gerar um arquivo assembly. Os casos `06`–`10` devem terminar com status `1` e não publicar o arquivo assembly solicitado.
+
 ## Implementação
 
 - `lexer.c` realiza análise léxica e `parser.c` faz parsing descendente recursivo e geração do assembly.

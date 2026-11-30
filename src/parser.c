@@ -204,7 +204,7 @@ void block(void) // Parse one block (declarations plus BEGIN/END body) and emit 
     /* The descriptor is the symbol for this routine; main has no descriptor. */
     routine_descriptor = scopes[scope_id].routine_descriptor; 
     if (routine_descriptor < 0) { // -1 is for main
-        fprintf(objfile, "\t.globl main\n\t.type main, @function\nmain:\n");
+        fprintf(objfile, "\t.globl main\nmain:\n");
         fprintf(objfile, "\tjmp .Lbody_%d\n", scope_id);
     }
 
@@ -323,8 +323,6 @@ void block(void) // Parse one block (declarations plus BEGIN/END body) and emit 
     }
 
     fprintf(objfile, "\tleave\n\tret\n");
-    if (routine_descriptor < 0)
-        fprintf(objfile, "\t.size main, .-main\n");
 }
 
 
@@ -588,8 +586,12 @@ void stmt(void)
             if (symtab_descriptor < 0) {
                 report_error(ERROR_UNDEFINED_IDENTIFIER, varname, lexlvl);
                 match(ID);
-                if (lookahead == '(')
+                if (lookahead == ASGN) {
+                    match(ASGN);
+                    Expre(0);
+                } else if (lookahead == '(') {
                     arguments();
+                }
                 break;
             }
 
@@ -801,6 +803,13 @@ static int factor(int inherited)
             fprintf(objfile, "\tmovl $%s, %%eax\n", lexeme);
             match(lookahead);
             break;
+        case TRUE:
+        case FALSE:
+            synthesized_type = BOOL;
+            fprintf(objfile, "\tmovl $%d, %%eax\n",
+                    lookahead == TRUE ? 1 : 0);
+            match(lookahead);
+            break;
         case FLT:
             synthesized_type = FLT32;
             {
@@ -885,7 +894,8 @@ static int term(int inherited)
 {
     int left_type = factor(inherited);
     // Process multiplication and division before addition and subtraction.
-    while(lookahead == '*' || lookahead == '/'){
+    while(lookahead == '*' || lookahead == '/' ||
+          lookahead == DIV || lookahead == MOD){
         int oper = lookahead;
         int original_left_type = left_type;
         int left_saved = 0;
@@ -918,7 +928,8 @@ static int term(int inherited)
         // Handle cases where the types are incompatible for the operation
         if(!compatible_type){
             report_error(ERROR_INCOMPATIBLE_OPERANDS,
-                         left_type, right_type, oper);
+                         left_type, right_type,
+                         oper == DIV || oper == MOD ? '%' : oper);
             if(left_saved)
                 fprintf(objfile, "\taddq $%d, %%rsp\n", left_saved);
             left_type = 0;
@@ -934,16 +945,39 @@ static int term(int inherited)
         }
         // Handle integer multiplication and division
         if(left_type == INT32){
+            if(oper == DIV || oper == MOD){
+                fprintf(objfile, "\tmovl %%eax, %%ecx\n");
+                fprintf(objfile, "\tpopq %%rax\n");
+                fprintf(objfile, "\tcdq\n");
+                fprintf(objfile, "\tidivl %%ecx\n");
+                if(oper == MOD)
+                    fprintf(objfile, "\tmovl %%edx, %%eax\n");
+            } else {
             fprintf(objfile, "\tmovl %%eax, %%ecx\n");
             fprintf(objfile, "\tpopq %%rax\n");
             fprintf(objfile, "\timull %%ecx, %%eax\n");
+            }
         } else if(left_type == INT64){
-            if(right_type == INT32)
-                fprintf(objfile, "\tmovslq %%eax, %%rax\n");
-            fprintf(objfile, "\tpopq %%rcx\n");
-            if(original_left_type == INT32)
-                fprintf(objfile, "\tmovslq %%ecx, %%rcx\n");
-            fprintf(objfile, "\timulq %%rcx, %%rax\n");
+            if(oper == DIV || oper == MOD){
+                if(right_type == INT32)
+                    fprintf(objfile, "\tmovslq %%eax, %%rax\n");
+                fprintf(objfile, "\tpopq %%rcx\n");
+                if(original_left_type == INT32)
+                    fprintf(objfile, "\tmovslq %%ecx, %%rcx\n");
+                fprintf(objfile, "\tmovq %%rax, %%rbx\n");
+                fprintf(objfile, "\tmovq %%rcx, %%rax\n");
+                fprintf(objfile, "\tcqo\n");
+                fprintf(objfile, "\tidivq %%rbx\n");
+                if(oper == MOD)
+                    fprintf(objfile, "\tmovq %%rdx, %%rax\n");
+            } else {
+                if(right_type == INT32)
+                    fprintf(objfile, "\tmovslq %%eax, %%rax\n");
+                fprintf(objfile, "\tpopq %%rcx\n");
+                if(original_left_type == INT32)
+                    fprintf(objfile, "\tmovslq %%ecx, %%rcx\n");
+                fprintf(objfile, "\timulq %%rcx, %%rax\n");
+            }
         }
     }
 
@@ -1197,7 +1231,7 @@ void match(int required)
 {
     if (lookahead == required) {
         lookahead = gettoken(source);
-    } else {
+    } else if (lookahead != EOF) {
         if (isprint(lookahead)) {
             report_error(ERROR_TOKEN_MISMATCH_CHARACTER, lookahead, linenumber);
         } else {
