@@ -1,15 +1,14 @@
 {
   "configurations": [
     {
-      "name": "macos",
+      "name": "windows-gcc-x64",
       "includePath": [
-        "${workspaceFolder}/include",
-        "${workspaceFolder}/src"
+        "${workspaceFolder}/**"
       ],
-      "compilerPath": "/usr/bin/cc",
+      "compilerPath": "C:/msys64/ucrt64/bin/gcc.exe",
       "cStandard": "${default}",
       "cppStandard": "${default}",
-      "intelliSenseMode": "macos-clang-arm64",
+      "intelliSenseMode": "windows-gcc-x64",
       "compilerArgs": [
         ""
       ]

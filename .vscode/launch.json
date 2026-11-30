@@ -18,6 +18,25 @@
           "ignoreFailures": true
         }
       ]
+    },
+    {
+      "name": "C/C++ Runner: Debug Session",
+      "type": "cppdbg",
+      "request": "launch",
+      "args": [],
+      "stopAtEntry": false,
+      "externalConsole": true,
+      "cwd": "d:/PASTAFELIPE/Faculdade/Semestre8/Compiladores/MyPas-FInal/My-Pascal-Compiler/src",
+      "program": "d:/PASTAFELIPE/Faculdade/Semestre8/Compiladores/MyPas-FInal/My-Pascal-Compiler/src/build/Debug/outDebug",
+      "MIMode": "gdb",
+      "miDebuggerPath": "gdb",
+      "setupCommands": [
+        {
+          "description": "Enable pretty-printing for gdb",
+          "text": "-enable-pretty-printing",
+          "ignoreFailures": true
+        }
+      ]
     }
   ]
 }

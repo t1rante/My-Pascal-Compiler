@@ -57,7 +57,7 @@ int symtab_append(const char *varname) //
     return index;
 }
 
-/* * PONTO 9: per-scope parameter, local, and return-slot allocation. */
+/* per-scope parameter, local, and return-slot allocation. */
 int symtab_scope_create(int parent_scope_id, int routine_descriptor)
 {
     int scope_id;
